@@ -1,0 +1,28 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Works with normal folders, or with just the project zip uploaded.
+      - name: Build
+        run: |
+          if [ -f src/main/resources/fabric.mod.json ]; then
+            project=.
+          else
+            unzip -q ./*.zip -d unpacked
+            project=$(dirname "$(find unpacked -name settings.gradle | head -n 1)")
+          fi
+          (cd "$project" && sh gradlew build --stacktrace)
+          mkdir -p out
+          cp "$project"/build/libs/*.jar out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixelcross-jar
+          path: out/*.jar
+          if-no-files-found: error
