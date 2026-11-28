@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       # Works with normal folders, or with just the project zip uploaded.
       - name: Build
         run: |
